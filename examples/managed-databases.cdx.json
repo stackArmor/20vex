@@ -1,0 +1,105 @@
+{
+  "$schema": "https://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:6c58f089-1b7e-4efc-91c4-904f73cbce11",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-08-07T19:00:00Z",
+    "authors": [
+      { "name": "Example Cloud Security Team" }
+    ]
+  },
+  "services": [
+    {
+      "bom-ref": "urn:20vex:subject:gcp:cloudsql:orders-db",
+      "group": "gcp",
+      "name": "orders-db",
+      "version": "POSTGRES_15",
+      "description": "Production Cloud SQL instance",
+      "properties": [
+        { "name": "20vex:subject:scope", "value": "occurrence" },
+        { "name": "20vex:subject:class", "value": "managed-service" },
+        { "name": "20vex:subject:resource-type", "value": "gcp:sqladmin.googleapis.com:Instance" },
+        { "name": "20vex:subject:resource-id", "value": "//sqladmin.googleapis.com/projects/example-prod/instances/orders-db" },
+        { "name": "20vex:subject:resource-uid", "value": "549387210654321" },
+        { "name": "20vex:subject:provider", "value": "gcp" },
+        { "name": "20vex:subject:account", "value": "projects/example-prod" },
+        { "name": "20vex:subject:region", "value": "us-central1" },
+        { "name": "20vex:subject:environment", "value": "production" }
+      ]
+    },
+    {
+      "bom-ref": "urn:20vex:subject:aws:rds:customer-db-a",
+      "group": "aws",
+      "name": "customer-db-a",
+      "version": "postgres-15.7",
+      "description": "Production Amazon RDS instance",
+      "properties": [
+        { "name": "20vex:subject:scope", "value": "occurrence" },
+        { "name": "20vex:subject:class", "value": "managed-service" },
+        { "name": "20vex:subject:resource-type", "value": "aws:rds:DBInstance" },
+        { "name": "20vex:subject:resource-id", "value": "arn:aws:rds:us-east-1:123456789012:db:customer-db-a" },
+        { "name": "20vex:subject:resource-uid", "value": "db-ABCDEFGHIJKLMNOP" },
+        { "name": "20vex:subject:provider", "value": "aws" },
+        { "name": "20vex:subject:account", "value": "123456789012" },
+        { "name": "20vex:subject:region", "value": "us-east-1" },
+        { "name": "20vex:subject:environment", "value": "production" }
+      ]
+    }
+  ],
+  "properties": [
+    { "name": "20vex:profile", "value": "urn:20vex:profile:0.1.0-draft" },
+    { "name": "20vex:document:kind", "value": "current-state" },
+    { "name": "20vex:document:issuer", "value": "https://security.example.gov/issuers/cloud-security" }
+  ],
+  "externalReferences": [
+    {
+      "type": "evidence",
+      "url": "https://evidence.example.gov/cloud/managed-databases/TLS-2026-17"
+    },
+    {
+      "type": "configuration",
+      "url": "https://configuration.example.gov/baselines/managed-postgres-tls"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "bom-ref": "urn:20vex:vulnerability:MANAGED-DB-TLS-2026-17",
+      "id": "MANAGED-DB-TLS-2026-17",
+      "source": {
+        "name": "Example Provider Cloud Configuration Assessment"
+      },
+      "description": "Managed database endpoints permitted a deprecated TLS configuration.",
+      "analysis": {
+        "state": "exploitable",
+        "justification": "protected_by_mitigating_control",
+        "response": ["update", "workaround_available"],
+        "detail": "Both managed database occurrences are private-only and restricted to mutually authenticated application clients. A parameter update will remove the deprecated protocol configuration.",
+        "firstIssued": "2026-08-06T19:00:00Z",
+        "lastUpdated": "2026-08-07T19:00:00Z"
+      },
+      "affects": [
+        { "ref": "urn:20vex:subject:gcp:cloudsql:orders-db" },
+        { "ref": "urn:20vex:subject:aws:rds:customer-db-a" }
+      ],
+      "properties": [
+        { "name": "20vex:tracking-id", "value": "VULN-CLOUD-17" },
+        { "name": "20vex:evaluation:completed-at", "value": "2026-08-07T18:30:00Z" },
+        { "name": "20vex:internet-reachability", "value": "nirv" },
+        { "name": "20vex:likely-exploitability", "value": "nlev" },
+        { "name": "20vex:pain:observed", "value": "N4" },
+        { "name": "20vex:pain:current", "value": "N3" },
+        { "name": "20vex:pain:change-basis", "value": "mitigation" },
+        { "name": "20vex:automation", "value": "assumed-automatable" },
+        { "name": "20vex:mitigation:state", "value": "partial" },
+        { "name": "20vex:acceptance:status", "value": "not-accepted" },
+        { "name": "20vex:response:plan-status", "value": "in-progress" },
+        { "name": "20vex:response:blocker", "value": "none" },
+        { "name": "20vex:reduction:target-pain", "value": "N1" },
+        { "name": "20vex:reduction:estimated-at", "value": "2026-08-12T19:00:00Z" },
+        { "name": "20vex:overdue:status", "value": "not-overdue" }
+      ]
+    }
+  ]
+}

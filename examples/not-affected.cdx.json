@@ -1,0 +1,64 @@
+{
+  "$schema": "https://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:cabf4fe4-9d82-4bbb-b54e-54d320341a31",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-08-07T17:00:00Z",
+    "authors": [
+      { "name": "Example Provider PSIRT" }
+    ]
+  },
+  "components": [
+    {
+      "type": "container",
+      "bom-ref": "urn:20vex:subject:image:sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "name": "billing-worker",
+      "version": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "properties": [
+        { "name": "20vex:subject:scope", "value": "artifact" },
+        { "name": "20vex:subject:class", "value": "container-image" },
+        { "name": "20vex:subject:resource-type", "value": "oci:image" },
+        { "name": "20vex:subject:resource-id", "value": "oci://registry.example.gov/billing-worker@sha256:1111111111111111111111111111111111111111111111111111111111111111" }
+      ]
+    }
+  ],
+  "properties": [
+    { "name": "20vex:profile", "value": "urn:20vex:profile:0.1.0-draft" },
+    { "name": "20vex:document:kind", "value": "current-state" },
+    { "name": "20vex:document:issuer", "value": "https://security.example.gov/issuers/psirt" }
+  ],
+  "externalReferences": [
+    {
+      "type": "component-analysis-report",
+      "url": "https://evidence.example.gov/images/111111/sbom.cdx.json"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "bom-ref": "urn:20vex:vulnerability:CVE-2026-2200:billing-worker",
+      "id": "CVE-2026-2200",
+      "analysis": {
+        "state": "not_affected",
+        "justification": "requires_dependency",
+        "response": ["will_not_fix"],
+        "detail": "The affected optional decoder dependency is not present in the final image.",
+        "firstIssued": "2026-08-07T17:00:00Z",
+        "lastUpdated": "2026-08-07T17:00:00Z"
+      },
+      "affects": [
+        { "ref": "urn:20vex:subject:image:sha256:1111111111111111111111111111111111111111111111111111111111111111" }
+      ],
+      "properties": [
+        { "name": "20vex:tracking-id", "value": "VULN-2200" },
+        { "name": "20vex:evaluation:completed-at", "value": "2026-08-07T16:55:00Z" },
+        { "name": "20vex:pain:observed", "value": "N4" },
+        { "name": "20vex:mitigation:state", "value": "none" },
+        { "name": "20vex:acceptance:status", "value": "not-accepted" },
+        { "name": "20vex:decision:id", "value": "https://security.example.gov/decisions/ASSESS-2200" },
+        { "name": "20vex:assessment:confidence", "value": "1" }
+      ]
+    }
+  ]
+}

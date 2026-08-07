@@ -1,0 +1,108 @@
+{
+  "$schema": "https://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:88456f11-49f4-49ba-9af4-f05cc53f5825",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-08-07T20:00:00Z",
+    "authors": [
+      { "name": "Example Platform Security Team" }
+    ]
+  },
+  "components": [
+    {
+      "type": "application",
+      "bom-ref": "urn:20vex:subject:k8s:cluster-a.payments.Deployment.worker-api.container.api",
+      "group": "payments",
+      "name": "worker-api",
+      "version": "resourceVersion-7001",
+      "properties": [
+        { "name": "20vex:subject:scope", "value": "occurrence" },
+        { "name": "20vex:subject:class", "value": "kubernetes-workload" },
+        { "name": "20vex:subject:resource-type", "value": "k8s:apps/v1:Deployment" },
+        { "name": "20vex:subject:resource-id", "value": "cluster-a.payments.Deployment.worker-api.container.api" },
+        { "name": "20vex:subject:environment", "value": "production" }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "urn:20vex:subject:k8s:cluster-a.payments.StatefulSet.ledger.initContainer.migrate-schema",
+      "group": "payments",
+      "name": "ledger",
+      "version": "resourceVersion-7002",
+      "properties": [
+        { "name": "20vex:subject:scope", "value": "occurrence" },
+        { "name": "20vex:subject:class", "value": "kubernetes-workload" },
+        { "name": "20vex:subject:resource-type", "value": "k8s:apps/v1:StatefulSet" },
+        { "name": "20vex:subject:resource-id", "value": "cluster-a.payments.StatefulSet.ledger.initContainer.migrate-schema" },
+        { "name": "20vex:subject:environment", "value": "production" }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "urn:20vex:subject:k8s:cluster-a.payments.CronJob.reconcile.container.reconcile",
+      "group": "payments",
+      "name": "reconcile",
+      "version": "resourceVersion-7003",
+      "properties": [
+        { "name": "20vex:subject:scope", "value": "occurrence" },
+        { "name": "20vex:subject:class", "value": "kubernetes-workload" },
+        { "name": "20vex:subject:resource-type", "value": "k8s:batch/v1:CronJob" },
+        { "name": "20vex:subject:resource-id", "value": "cluster-a.payments.CronJob.reconcile.container.reconcile" },
+        { "name": "20vex:subject:environment", "value": "production" }
+      ]
+    }
+  ],
+  "properties": [
+    { "name": "20vex:profile", "value": "urn:20vex:profile:0.1.0-draft" },
+    { "name": "20vex:document:kind", "value": "current-state" },
+    { "name": "20vex:document:issuer", "value": "https://security.example.gov/issuers/platform-security" }
+  ],
+  "externalReferences": [
+    {
+      "type": "evidence",
+      "url": "https://evidence.example.gov/kubernetes/assessments/K8S-441"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "bom-ref": "urn:20vex:vulnerability:CVE-2026-3456:k8s-workloads",
+      "id": "CVE-2026-3456",
+      "source": {
+        "name": "NVD",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-3456"
+      },
+      "analysis": {
+        "state": "exploitable",
+        "justification": "protected_at_runtime",
+        "response": ["update", "workaround_available"],
+        "detail": "The three workload controllers use the affected runtime. Admission policy disables the vulnerable feature and none has a confirmed indirect internet trigger. A base-image rollout is in progress.",
+        "firstIssued": "2026-08-07T12:00:00Z",
+        "lastUpdated": "2026-08-07T20:00:00Z"
+      },
+      "affects": [
+        { "ref": "urn:20vex:subject:k8s:cluster-a.payments.Deployment.worker-api.container.api" },
+        { "ref": "urn:20vex:subject:k8s:cluster-a.payments.StatefulSet.ledger.initContainer.migrate-schema" },
+        { "ref": "urn:20vex:subject:k8s:cluster-a.payments.CronJob.reconcile.container.reconcile" }
+      ],
+      "properties": [
+        { "name": "20vex:tracking-id", "value": "VULN-K8S-441" },
+        { "name": "20vex:evaluation:completed-at", "value": "2026-08-07T19:40:00Z" },
+        { "name": "20vex:internet-reachability", "value": "nirv" },
+        { "name": "20vex:likely-exploitability", "value": "nlev" },
+        { "name": "20vex:pain:observed", "value": "N4" },
+        { "name": "20vex:pain:current", "value": "N3" },
+        { "name": "20vex:pain:change-basis", "value": "mitigation" },
+        { "name": "20vex:automation", "value": "assumed-automatable" },
+        { "name": "20vex:mitigation:state", "value": "partial" },
+        { "name": "20vex:acceptance:status", "value": "not-accepted" },
+        { "name": "20vex:response:plan-status", "value": "in-progress" },
+        { "name": "20vex:response:blocker", "value": "none" },
+        { "name": "20vex:reduction:target-pain", "value": "N1" },
+        { "name": "20vex:reduction:estimated-at", "value": "2026-08-09T20:00:00Z" },
+        { "name": "20vex:overdue:status", "value": "not-overdue" }
+      ]
+    }
+  ]
+}
