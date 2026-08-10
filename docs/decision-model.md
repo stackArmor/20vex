@@ -1,13 +1,13 @@
 # Decision model
 
-20VeX deliberately separates resource identity, facts, assessments, treatment, and governance.
+20VeX deliberately separates resource identity, facts, approved technical state, treatment, and producer-local governance.
 
 ## Layers
 
 1. **Observed state** is what a scanner, inventory provider, threat feed, or other detector reported. It remains immutable provenance.
-2. **Evaluated current state** is the latest approved applicability, IRV, LEV, PAIN, and mitigation assessment for a subject.
+2. **Evaluated current state** is the latest approved applicability, IRV, LEV, mitigation, effective C/I/A impacts, and derived PAIN assessment for a subject.
 3. **Treatment state** records what the provider plans or is doing: update, rollback, workaround, monitoring, or no fix.
-4. **Governance state** records approval, accepted-vulnerability classification, expiration, and related external artifacts.
+4. **Governance state** records proposal, approval, accepted-vulnerability classification, and related external artifacts. It remains in the producer system rather than the portable 20VeX vulnerability properties. A snapshot may separately carry the earliest non-expiring review reminder for its composed technical evaluation.
 5. **History** is the immutable sequence of observations and approved or withdrawn assessments from which current state can be reconstructed.
 
 ## Information-resource identity
@@ -39,27 +39,29 @@ where `containerType` is `container` or `initContainer`.
 | Applicability | affected, not affected, false positive | Is the vulnerable condition relevant to this subject? |
 | Reachability | IRV, NIRV, unknown | Can an internet-originating trigger reach it? |
 | Exploitability | LEV, NLEV, unknown | Is exploitation likely in context? |
-| Impact | N1-N5 | What could exploitation do to federal customers? |
-| Mitigation | none, partial, full, remediated | How far has risk reduction progressed? |
+| Impact | C/I/A H, L, N plus derived PAIN N1-N5 | What could exploitation do to federal customers? |
+| Mitigation | none, partial, full | How far has validated risk reduction progressed while the vulnerable condition remains? |
 | Response | update, rollback, workaround, cannot fix, will not fix | What response is intended? |
 | Blocker | vendor dependency, no fix, EOL, constraint | Why is the response constrained? |
-| Acceptance | pending, accepted, expired, revoked | Has ongoing exposure entered accepted-vulnerability governance? |
 
-These dimensions may change together in one approved assessment, but they are not values in one disposition enumeration.
+These dimensions may change together in one approved finding attestation, but they are not values in one disposition enumeration. Proposal and acceptance states are workflow facts, not technical evaluation dimensions.
 
 ## Implementation guidance
 
-A system implementing 20VeX should represent a user submission as an assessment case containing one or more atomic statements. For example, validation of a new WAF rule might assert:
+A system implementing 20VeX should represent a user submission as a finding attestation containing one or more atomic statements. For example, validation of a new WAF rule might assert:
 
 ```json
 [
-  {"dimension": "mitigation", "from": "none", "to": "partial"},
-  {"dimension": "internet-reachability", "from": "irv", "to": "nirv"},
-  {"dimension": "pain", "from": "N5", "to": "N3"}
+  {"dimension": "mitigation", "from": "none", "to": "partial", "basis": "protected-at-perimeter"},
+  {"dimension": "internet-reachability", "from": "irv", "to": "nirv", "basis": "mitigating-control"},
+  {"dimension": "likely-exploitability", "from": "lev", "to": "nlev", "basis": "mitigating-control"},
+  {"dimension": "availability-impact", "from": "H", "to": "L", "claim": "The validated control limits service disruption."}
 ]
 ```
 
-One approval applies the statements atomically to the current-state projection. It also creates one immutable event and one new 20VeX snapshot version.
+The producer derives PAIN from the effective C/I/A impacts, CR/IR/AR requirements, and pinned scoring policy; the author never chooses the resulting N-tier directly. A valid impact change may or may not cross a PAIN tier boundary.
+
+One approval applies the statements atomically to the current-state projection and creates one immutable workflow event. The updated projection is then eligible for publication in a new 20VeX snapshot version. Publication MAY happen immediately or on a producer-defined cadence. Draft, submitted, approved, and rejected states remain in the producer workflow and are not serialized as vulnerability evaluation properties.
 
 Lower-risk assessments should normally require independent approval. Risk-increasing corrections should take effect promptly and may follow a less restrictive policy. The approval policy is implementation-specific and is not encoded by the CycloneDX analysis state.
 
@@ -70,15 +72,15 @@ Mitigation actions accumulate:
 ```text
 N5 / LEV / IRV
     -> ingress filter validated
-N4 / LEV / NIRV
+N5 / LEV / NIRV
     -> vulnerable feature disabled
-N3 / NLEV / NIRV
+N4 / NLEV / NIRV
     -> dependency upgraded
-remediated
+authoritative scanner no longer reports the finding
 ```
 
-A subsequent mitigation supersedes the current evaluation but does not revoke the existence or evidence of earlier controls. If a control is removed or contradicted, only assessment statements dependent on that control become stale.
+A subsequent mitigation supersedes the current evaluation but does not revoke the existence or evidence of earlier controls. If a control is removed or contradicted, only assessment statements dependent on that control become stale. Remediation is confirmed by an authoritative observation with equivalent coverage, not selected as an attestation outcome.
 
 ## Storage guidance
 
-For an operational system, structured decisions and current state should remain in a transactional database. Large evidence objects and signed immutable exports may live in object storage. OCI and TSW-hosted VEX are publication channels generated from the same approved state, not competing sources of truth.
+For an operational system, structured attestations, approval workflow, and current state should remain in a transactional database. Large evidence objects and signed immutable exports may live in object storage. OCI and TSW-hosted VEX are publication channels generated from the same approved state, not competing sources of truth.

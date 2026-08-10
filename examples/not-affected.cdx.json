@@ -25,15 +25,9 @@
     }
   ],
   "properties": [
-    { "name": "20vex:profile", "value": "urn:20vex:profile:0.1.0-draft" },
+    { "name": "20vex:profile", "value": "urn:20vex:profile:0.2.0-draft" },
     { "name": "20vex:document:kind", "value": "current-state" },
     { "name": "20vex:document:issuer", "value": "https://security.example.gov/issuers/psirt" }
-  ],
-  "externalReferences": [
-    {
-      "type": "component-analysis-report",
-      "url": "https://evidence.example.gov/images/111111/sbom.cdx.json"
-    }
   ],
   "vulnerabilities": [
     {
@@ -55,8 +49,7 @@
         { "name": "20vex:evaluation:completed-at", "value": "2026-08-07T16:55:00Z" },
         { "name": "20vex:pain:observed", "value": "N4" },
         { "name": "20vex:mitigation:state", "value": "none" },
-        { "name": "20vex:acceptance:status", "value": "not-accepted" },
-        { "name": "20vex:decision:id", "value": "https://security.example.gov/decisions/ASSESS-2200" },
+        { "name": "20vex:attestation:id", "value": "https://security.example.gov/attestations/ASSESS-2200" },
         { "name": "20vex:assessment:confidence", "value": "1" }
       ]
     }

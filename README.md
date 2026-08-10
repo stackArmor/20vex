@@ -8,11 +8,11 @@ The profile covers:
 
 - internet reachability (IRV/NIRV);
 - likely exploitability (LEV/NLEV);
-- Potential Agency Impact N-ratings (PAIN N1-N5);
-- progressive partial mitigation, full mitigation, and remediation;
-- accepted-vulnerability status and rationale;
+- Potential Agency Impact N-ratings (PAIN N1-N5) derived from explicit C/I/A inputs;
+- progressive partial and full mitigation while the vulnerable condition remains;
+- intelligence-derived and mitigation-derived IRV/LEV conclusions;
 - response blockers such as vendor dependency;
-- projected PAIN reductions and review validity; and
+- optional non-expiring review reminders and evidence references; and
 - publication as a TSW-hosted document or OCI artifact.
 
 20VeX subjects are not limited to software packages or container images. They may be managed databases, cloud resources, Kubernetes workloads, virtual machines, application services, devices, releases, or explicitly resolved groups of information resources.
@@ -21,7 +21,7 @@ Packages and images identify vulnerable content. Deployed information resources 
 
 ## Status
 
-Version `0.1.0-draft` is a proposed draft. It is not a FedRAMP, GSA, OWASP, CycloneDX, or OCI standard and has not been endorsed by those organizations.
+Version `0.2.0-draft` is a proposed draft. It is not a FedRAMP, GSA, OWASP, CycloneDX, or OCI standard and has not been endorsed by those organizations.
 
 ## Design goals
 
@@ -31,13 +31,14 @@ Version `0.1.0-draft` is a proposed draft. It is not a FedRAMP, GSA, OWASP, Cycl
 4. Support signed, immutable snapshots with current and historical retrieval.
 5. Support packages, images, managed services, Kubernetes workloads, VMs, other cloud resources, and resource groups.
 6. Map deterministically to current FedRAMP VER reporting schemas.
+7. Keep proposal, approval, accepted-vulnerability governance, and scanner-confirmed remediation outside the portable technical statement.
 
 ## Repository layout
 
 - [`SPEC.md`](SPEC.md) — normative profile specification.
 - [`docs/decision-model.md`](docs/decision-model.md) — conceptual state and claim model.
 - [`docs/mappings.md`](docs/mappings.md) — CycloneDX and FedRAMP mappings.
-- [`schema/20vex-profile-0.1.schema.json`](schema/20vex-profile-0.1.schema.json) — JSON Schema profile overlay.
+- [`schema/20vex-profile-0.2.schema.json`](schema/20vex-profile-0.2.schema.json) — current JSON Schema profile overlay.
 - [`examples/`](examples) — conforming examples.
 - [`scripts/validate.py`](scripts/validate.py) — CycloneDX and 20VeX semantic validator.
 

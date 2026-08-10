@@ -31,13 +31,25 @@ For every Kubernetes workload kind, `20vex:subject:resource-id` uses `cluster.na
 | Affected | `analysis.state=exploitable` |
 | Not affected | `analysis.state=not_affected` plus justification |
 | False positive association | `analysis.state=false_positive` |
-| Remediated | `analysis.state=resolved` or `resolved_with_pedigree` |
 | Partial/full mitigation while vulnerability remains | Usually `exploitable` plus a protected-by justification and/or `workaround_available` |
 | Planned upgrade | response contains `update` |
 | Vendor dependency | `20vex:response:blocker=vendor-dependency`; often response contains `can_not_fix` and/or `update` |
-| Risk accepted | remains `exploitable` or `in_triage`; response may contain `will_not_fix`, `can_not_fix`, or `update` depending on actual intent |
+| Remediated | Removed from the active 20VeX current-state projection after authoritative scanner confirmation; standard CycloneDX may separately publish resolved lifecycle information |
+| Risk accepted | External producer/FedRAMP governance state combined with the approved 20VeX technical snapshot |
 
 There is intentionally no direct CycloneDX state mapping for IRV, NIRV, LEV, NLEV, PAIN, or FedRAMP accepted-vulnerability status.
+
+The IRV and LEV basis properties preserve why the effective value changed:
+
+| Basis | Meaning |
+|---|---|
+| `authoritative-observation` | Direct scanner, inventory, or runtime observation |
+| `attack-path-intelligence` | Existing CVE, protocol, or threat intelligence about exploitation mechanics |
+| `mitigating-control` | An environmental control changes the effective path or likelihood |
+| `combined` | Both intelligence and a mitigating control support the conclusion |
+| `other` | A documented issuer-defined basis |
+
+PAIN is not derived from IRV, LEV, or mitigation state. When PAIN differs from its observed value, the 20VeX snapshot carries the observed/current C/I/A impacts, the subject's CR/IR/AR requirements, the analyst's impact claim, and the scoring-policy digest. The producer calculates the PAIN tier from those inputs.
 
 ## FedRAMP Vulnerability Detail Report
 
@@ -48,11 +60,9 @@ There is intentionally no direct CycloneDX state mapping for IRV, NIRV, LEV, NLE
 | `isInternetReachable` | `internet-reachability` IRV=true, NIRV=false |
 | `isLikelyExploitable` | `likely-exploitability` LEV=true, NLEV=false |
 | `currentRating` | numeric part of `20vex:pain:current` |
-| `projectedNextReduction.estimatedAt` | `20vex:reduction:estimated-at` |
-| `projectedNextReduction.targetRating` | numeric part of `20vex:reduction:target-pain` |
-| `overdueStatus.isOverdue` | true only for `20vex:overdue:status=overdue` |
-| `overdueStatus.explanation` | `20vex:overdue:explanation` |
-| `supplementaryRiskInformation` | generated narrative containing VEX, mitigation, blocker, acceptance, and provenance details |
+| `projectedNextReduction.*` | Producer response-plan projection; not inferred from the current PAIN value |
+| `overdueStatus.*` | Producer deadline/workflow calculation; not a portable attestation assertion |
+| `supplementaryRiskInformation` | generated narrative containing VEX, mitigation, blocker, impact claim, and provenance details |
 
 `unknown` IRV or LEV cannot be emitted into the boolean FedRAMP fields. An exporter must either omit the optional field, fail according to local completeness policy, or complete the evaluation before export.
 
@@ -60,12 +70,12 @@ PAIN reduction history is derived from immutable 20VeX versions or the producer'
 
 ## FedRAMP Accepted Vulnerability Info
 
-A vulnerability with `20vex:acceptance:status=accepted` is emitted in Accepted Vulnerability Info rather than the non-accepted Vulnerability Detail Report. The exporter maps:
+A producer emits Accepted Vulnerability Info only when its separate governance record classifies the vulnerability as accepted. The exporter combines:
 
-- the current vulnerability detail from the same fields above; and
-- `acceptanceRationale` from `20vex:acceptance:rationale`.
+- the current technical vulnerability detail from the same 20VeX fields above; and
+- `acceptanceRationale` and acceptance metadata from the producer's governance record.
 
-Acceptance does not erase the current IRV, LEV, PAIN, response plan, or mitigation state.
+No 20VeX technical property implies acceptance. Acceptance does not erase the current IRV, LEV, PAIN, response plan, or mitigation state.
 
 ## FedRAMP final disposition
 
@@ -82,7 +92,6 @@ Suggested mapping when the producer has determined that a final disposition is a
 | `analysis.state=false_positive` | `False Positive` |
 | `mitigation:state=partial` | `Partially Mitigated` |
 | `mitigation:state=full` | `Fully Mitigated` |
-| `mitigation:state=remediated` | `Fully Mitigated`, with remediation detail in supplementary information |
 | `analysis.state=not_affected` | No lossless enum; local policy may use `False Positive` only if supplementary information preserves the exact VEX state and justification |
 
 An active partial mitigation is not automatically a final disposition. The exporter must apply the producer's reporting-lifecycle policy.
