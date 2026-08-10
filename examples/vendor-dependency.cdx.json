@@ -27,7 +27,7 @@
     }
   ],
   "properties": [
-    { "name": "20vex:profile", "value": "urn:20vex:profile:0.1.0-draft" },
+    { "name": "20vex:profile", "value": "urn:20vex:profile:0.2.0-draft" },
     { "name": "20vex:document:kind", "value": "current-state" },
     { "name": "20vex:document:issuer", "value": "https://security.example.gov/issuers/issm" },
     { "name": "20vex:document:previous-digest", "value": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" }
@@ -38,8 +38,8 @@
       "url": "https://vendor.example/advisories/CVE-2026-9001"
     },
     {
-      "type": "poam",
-      "url": "https://governance.example.gov/accepted-vulnerabilities/AV-77"
+      "type": "issue-tracker",
+      "url": "https://governance.example.gov/response-plans/VD-77"
     },
     {
       "type": "evidence",
@@ -65,23 +65,19 @@
         { "name": "20vex:tracking-id", "value": "VULN-9001" },
         { "name": "20vex:evaluation:completed-at", "value": "2026-01-09T14:00:00Z" },
         { "name": "20vex:internet-reachability", "value": "nirv" },
+        { "name": "20vex:internet-reachability:basis", "value": "mitigating-control" },
         { "name": "20vex:likely-exploitability", "value": "nlev" },
+        { "name": "20vex:likely-exploitability:basis", "value": "mitigating-control" },
         { "name": "20vex:pain:observed", "value": "N4" },
-        { "name": "20vex:pain:current", "value": "N3" },
-        { "name": "20vex:pain:change-basis", "value": "mitigation" },
+        { "name": "20vex:pain:current", "value": "N4" },
         { "name": "20vex:automation", "value": "assumed-automatable" },
         { "name": "20vex:mitigation:state", "value": "partial" },
-        { "name": "20vex:acceptance:status", "value": "accepted" },
-        { "name": "20vex:acceptance:accepted-at", "value": "2026-07-20T14:00:00Z" },
-        { "name": "20vex:acceptance:rationale", "value": "The vendor update will not be available within 192 days of evaluation; validated protocol restrictions reduce current impact while the update is pending." },
         { "name": "20vex:response:plan-status", "value": "blocked" },
         { "name": "20vex:response:blocker", "value": "vendor-dependency" },
         { "name": "20vex:response:vendor-product", "value": "Vendor Appliance 8.1" },
-        { "name": "20vex:reduction:target-pain", "value": "N1" },
-        { "name": "20vex:reduction:estimated-at", "value": "2026-10-15T14:00:00Z" },
-        { "name": "20vex:overdue:status", "value": "at-risk" },
-        { "name": "20vex:decision:id", "value": "https://governance.example.gov/decisions/AV-77" },
-        { "name": "20vex:decision:valid-until", "value": "2027-01-20T14:00:00Z" },
+        { "name": "20vex:response:target-date", "value": "2026-10-15" },
+        { "name": "20vex:attestation:id", "value": "https://governance.example.gov/attestations/VD-77" },
+        { "name": "20vex:evaluation:review-after", "value": "2027-01-20" },
         { "name": "20vex:assessment:confidence", "value": "0.9" }
       ]
     }

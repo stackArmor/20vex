@@ -1,0 +1,57 @@
+{
+  "$schema": "https://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:5015d6f4-66aa-4f03-aa58-ec0c2dd56c49",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-08-10T22:00:00Z",
+    "authors": [
+      { "name": "Example Provider Security Team" }
+    ]
+  },
+  "components": [
+    {
+      "type": "application",
+      "bom-ref": "urn:20vex:subject:k8s:cluster.prod.Deployment.api.container.web",
+      "name": "api/web",
+      "properties": [
+        { "name": "20vex:subject:scope", "value": "occurrence" },
+        { "name": "20vex:subject:class", "value": "kubernetes-workload" },
+        { "name": "20vex:subject:resource-type", "value": "k8s:apps/v1:Deployment" },
+        { "name": "20vex:subject:resource-id", "value": "cluster.prod.Deployment.api.container.web" }
+      ]
+    }
+  ],
+  "properties": [
+    { "name": "20vex:profile", "value": "urn:20vex:profile:0.2.0-draft" },
+    { "name": "20vex:document:kind", "value": "current-state" },
+    { "name": "20vex:document:issuer", "value": "https://security.example.gov/issuers/vulnerability-intelligence" }
+  ],
+  "vulnerabilities": [
+    {
+      "bom-ref": "urn:20vex:vulnerability:CVE-2026-8376:api-web",
+      "id": "CVE-2026-8376",
+      "analysis": {
+        "state": "exploitable",
+        "detail": "Existing protocol and attack-path intelligence shows that exploitation requires attacker-controlled data in a client-initiated response path that this workload does not exercise.",
+        "firstIssued": "2026-08-10T21:45:00Z",
+        "lastUpdated": "2026-08-10T22:00:00Z"
+      },
+      "affects": [
+        { "ref": "urn:20vex:subject:k8s:cluster.prod.Deployment.api.container.web" }
+      ],
+      "properties": [
+        { "name": "20vex:tracking-id", "value": "VULN-8376" },
+        { "name": "20vex:evaluation:completed-at", "value": "2026-08-10T21:55:00Z" },
+        { "name": "20vex:internet-reachability", "value": "nirv" },
+        { "name": "20vex:internet-reachability:basis", "value": "attack-path-intelligence" },
+        { "name": "20vex:likely-exploitability", "value": "nlev" },
+        { "name": "20vex:likely-exploitability:basis", "value": "attack-path-intelligence" },
+        { "name": "20vex:pain:observed", "value": "N4" },
+        { "name": "20vex:pain:current", "value": "N4" },
+        { "name": "20vex:mitigation:state", "value": "none" }
+      ]
+    }
+  ]
+}

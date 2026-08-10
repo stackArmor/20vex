@@ -31,7 +31,7 @@
     }
   ],
   "properties": [
-    { "name": "20vex:profile", "value": "urn:20vex:profile:0.1.0-draft" },
+    { "name": "20vex:profile", "value": "urn:20vex:profile:0.2.0-draft" },
     { "name": "20vex:document:kind", "value": "current-state" },
     { "name": "20vex:document:issuer", "value": "https://security.example.gov/issuers/infrastructure-security" }
   ],
@@ -64,18 +64,27 @@
         { "name": "20vex:tracking-id", "value": "VULN-VM-208" },
         { "name": "20vex:evaluation:completed-at", "value": "2026-08-07T20:45:00Z" },
         { "name": "20vex:internet-reachability", "value": "nirv" },
+        { "name": "20vex:internet-reachability:basis", "value": "mitigating-control" },
         { "name": "20vex:likely-exploitability", "value": "lev" },
+        { "name": "20vex:likely-exploitability:basis", "value": "attack-path-intelligence" },
         { "name": "20vex:pain:observed", "value": "N5" },
-        { "name": "20vex:pain:current", "value": "N4" },
-        { "name": "20vex:pain:change-basis", "value": "mitigation" },
+        { "name": "20vex:pain:current", "value": "N5" },
+        { "name": "20vex:pain:impact:confidentiality:observed", "value": "H" },
+        { "name": "20vex:pain:impact:confidentiality:current", "value": "H" },
+        { "name": "20vex:pain:impact:integrity:observed", "value": "H" },
+        { "name": "20vex:pain:impact:integrity:current", "value": "H" },
+        { "name": "20vex:pain:impact:availability:observed", "value": "H" },
+        { "name": "20vex:pain:impact:availability:current", "value": "L" },
+        { "name": "20vex:pain:requirement:confidentiality", "value": "H" },
+        { "name": "20vex:pain:requirement:integrity", "value": "M" },
+        { "name": "20vex:pain:requirement:availability", "value": "H" },
+        { "name": "20vex:pain:adjustment-claim", "value": "The isolated broker path limits availability loss from exploitation to Low." },
+        { "name": "20vex:pain:policy-digest", "value": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" },
         { "name": "20vex:automation", "value": "assumed-automatable" },
         { "name": "20vex:mitigation:state", "value": "partial" },
-        { "name": "20vex:acceptance:status", "value": "not-accepted" },
         { "name": "20vex:response:plan-status", "value": "in-progress" },
         { "name": "20vex:response:blocker", "value": "none" },
-        { "name": "20vex:reduction:target-pain", "value": "N1" },
-        { "name": "20vex:reduction:estimated-at", "value": "2026-08-08T21:00:00Z" },
-        { "name": "20vex:overdue:status", "value": "not-overdue" }
+        { "name": "20vex:response:target-date", "value": "2026-08-08" }
       ]
     }
   ]

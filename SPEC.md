@@ -1,16 +1,16 @@
 # 20VeX Profile Specification
 
-Version: **0.1.0-draft**
+Version: **0.2.0-draft**
 Status: **Proposed Draft**
-Date: **2026-08-07**
+Date: **2026-08-10**
 
 ## 1. Scope
 
-20VeX defines a CycloneDX 1.7 JSON profile for exchanging vulnerability evaluation and response state for information resources in a FedRAMP operational context. It adds resource identity, IRV, LEV, PAIN, mitigation, acceptance, planning, and governance semantics while retaining the standard CycloneDX VEX analysis fields.
+20VeX defines a CycloneDX 1.7 JSON profile for exchanging approved vulnerability evaluation and response state for information resources in a FedRAMP operational context. It adds resource identity, IRV, LEV, derived PAIN, mitigation, and response semantics while retaining the standard CycloneDX VEX analysis fields.
 
 An information resource may be a software component, container image, managed database, cloud service, Kubernetes workload, virtual machine, device, application service, infrastructure resource, release, or explicitly resolved group. 20VeX does not assume that a vulnerability is a CVE or that its subject is a package.
 
-20VeX does not define scanner evidence, risk-approval policy, user-interface workflow, or FedRAMP authorization decisions. Producers may implement those concerns internally, but a published 20VeX document communicates only an asserted assessment snapshot and its supporting references.
+20VeX does not define scanner evidence, proposal or approval workflow, accepted-vulnerability governance, user-interface workflow, or FedRAMP authorization decisions. Producers implement those concerns internally. A published 20VeX document communicates the issuer's approved technical current-state snapshot; publication status MUST NOT be inferred from a workflow property inside the document.
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHOULD**, **SHOULD NOT**, and **MAY** are to be interpreted as described in RFC 2119 and RFC 8174 when, and only when, they appear in all capitals.
 
@@ -22,7 +22,7 @@ A conforming 20VeX document:
 2. MUST validate against the 20VeX profile overlay schema;
 3. MUST satisfy the semantic requirements in this specification;
 4. MUST use `bomFormat: CycloneDX` and `specVersion: "1.7"`;
-5. MUST contain the root property `20vex:profile` with value `urn:20vex:profile:0.1.0-draft`; and
+5. MUST contain the root property `20vex:profile` with value `urn:20vex:profile:0.2.0-draft`; and
 6. MUST contain at least one vulnerability and at least one affected information-resource subject represented as a CycloneDX component or service reference.
 
 The JSON Schema overlay cannot express every relationship between CycloneDX state and namespaced property values. Producers and consumers MUST therefore apply both schema and semantic validation.
@@ -39,7 +39,7 @@ The following root properties are defined:
 
 | Property | Requirement | Values |
 |---|---:|---|
-| `20vex:profile` | MUST | `urn:20vex:profile:0.1.0-draft` |
+| `20vex:profile` | MUST | `urn:20vex:profile:0.2.0-draft` |
 | `20vex:document:kind` | MUST | `current-state` |
 | `20vex:document:previous-digest` | MAY | digest of the prior immutable document |
 | `20vex:document:issuer` | SHOULD | stable issuer identifier or URI |
@@ -141,15 +141,16 @@ All properties in this section appear in the CycloneDX vulnerability object's `p
 |---|---|
 | `20vex:tracking-id` | non-empty provider identifier |
 | `20vex:evaluation:completed-at` | RFC 3339 date-time |
-| `20vex:mitigation:state` | `none`, `partial`, `full`, `remediated` |
-| `20vex:acceptance:status` | `not-accepted`, `pending`, `accepted`, `rejected`, `expired`, `revoked` |
+| `20vex:mitigation:state` | `none`, `partial`, `full` |
 
 For an active affected vulnerability (`analysis.state` of `in_triage` or `exploitable`), these properties are also REQUIRED:
 
 | Property | Allowed value |
 |---|---|
 | `20vex:internet-reachability` | `irv`, `nirv`, `unknown` |
+| `20vex:internet-reachability:basis` | `authoritative-observation`, `attack-path-intelligence`, `mitigating-control`, `combined`, `other` |
 | `20vex:likely-exploitability` | `lev`, `nlev`, `unknown` |
+| `20vex:likely-exploitability:basis` | `authoritative-observation`, `attack-path-intelligence`, `mitigating-control`, `combined`, `other` |
 | `20vex:pain:current` | `N1`, `N2`, `N3`, `N4`, `N5` |
 
 ### 4.2 Optional evaluation properties
@@ -157,25 +158,35 @@ For an active affected vulnerability (`analysis.state` of `in_triage` or `exploi
 | Property | Allowed value or format |
 |---|---|
 | `20vex:pain:observed` | `N1` through `N5` |
-| `20vex:pain:change-basis` | `initial-evaluation`, `reassessment`, `mitigation` |
+| `20vex:pain:impact:confidentiality:observed` | `H`, `L`, `N` |
+| `20vex:pain:impact:confidentiality:current` | `H`, `L`, `N` |
+| `20vex:pain:impact:integrity:observed` | `H`, `L`, `N` |
+| `20vex:pain:impact:integrity:current` | `H`, `L`, `N` |
+| `20vex:pain:impact:availability:observed` | `H`, `L`, `N` |
+| `20vex:pain:impact:availability:current` | `H`, `L`, `N` |
+| `20vex:pain:requirement:confidentiality` | `H`, `M`, `L` |
+| `20vex:pain:requirement:integrity` | `H`, `M`, `L` |
+| `20vex:pain:requirement:availability` | `H`, `M`, `L` |
+| `20vex:pain:adjustment-claim` | non-empty text |
+| `20vex:pain:policy-digest` | `sha256:` digest |
 | `20vex:automation` | `assumed-automatable`, `not-automatable`, `unknown` |
-| `20vex:decision:id` | stable identifier or URI |
-| `20vex:decision:valid-until` | RFC 3339 date-time |
+| `20vex:attestation:id` | stable identifier or URI of a contributing accepted finding attestation; MAY repeat |
+| `20vex:evaluation:review-after` | RFC 3339 full-date |
 | `20vex:response:plan-status` | `unplanned`, `planned`, `in-progress`, `blocked`, `monitoring`, `completed` |
 | `20vex:response:blocker` | `none`, `vendor-dependency`, `no-fix-available`, `end-of-life`, `operational-constraint`, `other` |
 | `20vex:response:vendor-product` | non-empty product identifier |
-| `20vex:reduction:target-pain` | `N1` through `N5` |
-| `20vex:reduction:estimated-at` | RFC 3339 date-time |
-| `20vex:overdue:status` | `not-overdue`, `at-risk`, `overdue` |
-| `20vex:overdue:explanation` | non-empty text |
-| `20vex:acceptance:accepted-at` | RFC 3339 date-time |
-| `20vex:acceptance:rationale` | non-empty text |
+| `20vex:response:target-date` | RFC 3339 full-date |
+| `20vex:response:schedule-explanation` | non-empty text |
 | `20vex:assessment:confidence` | decimal string from `0` through `1` |
 | `20vex:evidence:fingerprint` | `sha256:` digest |
 
-`20vex:pain:observed` records the scanner-derived, policy-derived, or initial evaluated PAIN retained for provenance. `20vex:pain:current` is the currently approved PAIN used for operational prioritization. A reduction MUST NOT erase the observed value or prior immutable snapshots.
+`20vex:pain:observed` records the scanner-derived or initial policy-derived PAIN retained for provenance. `20vex:pain:current` is the currently approved PAIN used for operational prioritization. A producer MUST derive PAIN from the applicable CVSS C/I/A impacts, the subject's CR/IR/AR requirements, and a pinned scoring policy. A human-authored attestation MUST NOT directly select a target PAIN tier.
 
-When `20vex:pain:observed` and `20vex:pain:current` differ, `20vex:pain:change-basis` is REQUIRED.
+Whenever a snapshot reports any modified impact, all observed/current C/I/A impact properties, observed and current PAIN, all CR/IR/AR requirement properties, `20vex:pain:adjustment-claim`, and `20vex:pain:policy-digest` are REQUIRED. The same inputs are required whenever observed and current PAIN differ. At least one current impact MUST be lower than its observed counterpart. Each newly accepted attestation may reduce each changed impact by only one level (`H` to `L` or `L` to `N`). A current-state snapshot MAY show a cumulative `H` to `N` difference only when immutable intermediate versions demonstrate the separately accepted steps. A legitimate impact reduction may leave `pain:current` unchanged when the calculation does not cross a PAIN tier boundary; the impact inputs and claim are still retained.
+
+IRV, LEV, mitigation, and PAIN are independent dimensions. NIRV, NLEV, partial mitigation, or full mitigation MUST NOT directly lower PAIN. They may coexist with a PAIN change only when the attestation also supplies explicit modified-impact inputs.
+
+The reachability and exploitability basis properties distinguish conclusions derived from existing vulnerability or threat intelligence from effects produced by an environmental mitigating control. `mitigating-control` and `combined` require `mitigation:state` to be `partial` or `full`.
 
 ## 5. CycloneDX analysis mapping
 
@@ -185,7 +196,6 @@ When `20vex:pain:observed` and `20vex:pain:current` differ, `20vex:pain:change-b
 - A finding incorrectly associated with the subject MUST use `analysis.state: false_positive`.
 - A vulnerability under evaluation SHOULD use `analysis.state: in_triage`.
 - An affected vulnerability that may be directly or indirectly exploitable MUST use `analysis.state: exploitable`.
-- A remediated vulnerability MUST use `resolved` or `resolved_with_pedigree`.
 
 NIRV MUST NOT be represented solely as `code_not_reachable`. CycloneDX `code_not_reachable` means the vulnerable code is not invoked at runtime; NIRV means an internet-originating triggering payload cannot reach the vulnerable resource in the evaluated CSO context.
 
@@ -195,10 +205,10 @@ NLEV MUST NOT be interpreted as `not_affected`. A technically affected vulnerabi
 
 - `mitigation:state=partial` means one or more validated measures reduce likelihood or impact but further response remains appropriate.
 - `mitigation:state=full` means validated measures reduce remaining risk to negligible levels while the vulnerable condition still exists.
-- `mitigation:state=remediated` means the vulnerable condition has been eliminated.
 - `partial` and `full` MUST NOT use CycloneDX `resolved` merely because risk was reduced.
-- `remediated` MUST use CycloneDX `resolved` or `resolved_with_pedigree`.
-- A protected-by CycloneDX justification SHOULD be supplied when a mitigation control is central to the asserted state.
+- A protected-by CycloneDX justification MUST be supplied for partial or full mitigation.
+
+Remediation is not an attested mitigation state. Once an authoritative observation with equivalent coverage shows that the vulnerable condition has disappeared, the producer removes the finding from its active current-state projection. Historical 20VeX versions preserve the earlier affected state. A producer MAY separately publish standard CycloneDX `resolved` lifecycle information, but it MUST NOT encode remediation as a 20VeX mitigation assertion.
 
 A profile producer MUST permit progressive mitigation. Each newly evaluated reduction is published as a new immutable version and does not erase evidence of prior mitigation steps.
 
@@ -212,26 +222,25 @@ Standard CycloneDX responses MUST be used wherever applicable:
 - `can_not_fix` when the producer cannot directly fix the vulnerable dependency; and
 - `will_not_fix` when the producer has decided not to remediate.
 
-`vendor-dependency` is a blocker, not a vulnerability state. It MUST NOT by itself imply NIRV, NLEV, a PAIN reduction, mitigation, or acceptance.
+`vendor-dependency` is a blocker, not a vulnerability state. It MUST NOT by itself imply NIRV, NLEV, a PAIN reduction, or mitigation.
 
-## 6. Accepted vulnerabilities
+## 6. Authoring, approval, and FedRAMP governance boundary
 
-Acceptance is a governance and reporting classification. It is independent of applicability, IRV, LEV, PAIN, mitigation, and the intended response.
+Proposal, review, approval, rejection, assignment, and FedRAMP accepted-vulnerability classification belong to the producer's workflow, not to the portable 20VeX technical statement. A conforming producer MUST publish only conclusions authorized by its issuer policy.
 
-When `20vex:acceptance:status=accepted`:
+An implementation MAY call the authoring object a finding attestation. One attestation MAY atomically change applicability, IRV, LEV, mitigation, response, and explicit C/I/A impacts for multiple frozen subjects that share one vulnerability. Approval applies those changes to the producer's effective-state projection before a new 20VeX snapshot is published.
 
-1. `20vex:acceptance:rationale` and `20vex:acceptance:accepted-at` are REQUIRED;
-2. `analysis.state` MUST be `exploitable` or `in_triage`;
-3. `20vex:mitigation:state` MUST be `none` or `partial`; and
-4. the vulnerability MUST retain current IRV, LEV, and PAIN values.
+20VeX MUST NOT encode draft, submitted, accepted, rejected, expired, or revoked workflow states as vulnerability evaluation properties. A signature and issuer identify the published claim but do not expose the producer's internal approval state.
 
-Acceptance MUST NOT be represented as CycloneDX `resolved`, `not_affected`, or `false_positive`. A planned remediation after the FedRAMP acceptance threshold MAY coexist with accepted status. Vendor dependency MAY be recorded as the response blocker but does not automatically create acceptance.
+FedRAMP Accepted Vulnerability Info is a separate governance/reporting projection. A producer MAY combine an approved 20VeX technical snapshot with an external accepted-vulnerability record, but acceptance MUST NOT be inferred from applicability, IRV, LEV, PAIN, mitigation, response blocker, or the mere presence of a 20VeX document.
 
-## 7. Evidence, approval, and freshness
+## 7. Evidence, review, and freshness
 
-Evidence SHOULD be represented through CycloneDX external references of type `evidence`, `runtime-analysis-report`, `configuration`, `poam`, or another appropriate standard reference type. Evidence references SHOULD include cryptographic hashes when the referenced material is immutable or retrievable.
+Evidence MAY be represented through CycloneDX external references of type `evidence`, `runtime-analysis-report`, `configuration`, `poam`, or another appropriate standard reference type. Evidence references SHOULD include cryptographic hashes when the referenced material is immutable or retrievable. Evidence links are optional; a producer MUST NOT invent a reference merely to satisfy publication structure.
 
-A published decision SHOULD identify its stable decision ID, validity limit, evidence fingerprint, and issuer. Sensitive exploit details MUST be disclosed only to appropriate recipients; the profile does not override FedRAMP responsible-disclosure requirements.
+A published evaluation SHOULD identify the accepted finding attestations that contribute to its effective state and the document issuer. `20vex:attestation:id` MAY repeat because independent dimensions can come from different accepted attestations. The referenced records determine which statements each attestation supplied. `analysis.detail` carries the current-state comments. A document MUST contain either non-empty `analysis.detail` or `20vex:pain:adjustment-claim`; ordinary non-impact conclusions SHOULD include comments even when evidence links are present. Sensitive exploit details MUST be disclosed only to appropriate recipients; the profile does not override FedRAMP responsible-disclosure requirements.
+
+`20vex:evaluation:review-after` is a non-expiring review reminder for the composed evaluation. When contributing attestations have different reminders, the producer SHOULD publish the earliest applicable date. Passing the date marks the assertion as review-due but MUST NOT automatically invalidate, revoke, or remove its effective state. Supersession, authoritative input changes, or explicit withdrawal are separate events.
 
 A consumer SHOULD mark an assertion stale when a material input changes, including:
 
@@ -240,10 +249,9 @@ A consumer SHOULD mark an assertion stale when a material input changes, includi
 - mitigating-control configuration;
 - runtime reachability evidence;
 - threat evidence material to LEV; or
-- decision validity time.
+- scoring-policy or subject security-requirement inputs used for PAIN.
 
 Staleness affects only assertions dependent on the changed input. It does not require blanket revocation of unrelated claims.
-
 ## 8. Current state and history
 
 A 20VeX snapshot communicates current evaluated state. History is communicated through immutable prior versions, not an unbounded mutable event array inside the current document.
@@ -265,7 +273,7 @@ The exporter maps:
 - `likely-exploitability=lev` to `isLikelyExploitable=true`;
 - `likely-exploitability=nlev` to `isLikelyExploitable=false`;
 - `pain:current=Nx` to integer `currentRating=x`; and
-- accepted status and rationale to Accepted Vulnerability Info.
+- the producer's separate governance record to Accepted Vulnerability Info.
 
 The exporter MUST NOT infer FedRAMP `finalDisposition` solely from an active current mitigation. It sets final disposition only when the producing system determines the vulnerability reporting lifecycle has reached an applicable final outcome. See `docs/mappings.md`.
 
@@ -297,7 +305,7 @@ An environment-specific assessment MUST identify its deployment or occurrence ta
 
 ## 11. Signatures and trust
 
-Documents MAY use the CycloneDX signature field, an OCI signature mechanism, or both. Signature presence alone does not establish authority. Consumers MUST apply an issuer trust policy that considers subject scope, tenant, evidence, decision authority, validity, and supersession.
+Documents MAY use the CycloneDX signature field, an OCI signature mechanism, or both. Signature presence alone does not establish authority. Consumers MUST apply an issuer trust policy that considers subject scope, tenant, evidence, decision authority, review status, and supersession.
 
 Scanner, vendor, provider, assessor, and tenant assertions are all claims from identifiable issuers. A consumer MUST NOT treat scanner suppression as unconditionally authoritative when contradictory or more specifically scoped approved evidence exists.
 
@@ -316,17 +324,18 @@ CycloneDX id, analysis, and affects
 20vex:tracking-id
 20vex:evaluation:completed-at
 20vex:internet-reachability
+20vex:internet-reachability:basis
 20vex:likely-exploitability
+20vex:likely-exploitability:basis
 20vex:pain:current
 20vex:mitigation:state
-20vex:acceptance:status
 ```
 
-## Appendix B — Open issues for 0.2
+## Appendix B — Open issues beyond 0.2
 
 1. Whether profile properties should be registered in the CycloneDX Property Taxonomy.
-2. Whether PAIN history should additionally use CycloneDX declarations and claims.
+2. Whether PAIN calculation inputs should additionally use CycloneDX declarations and claims.
 3. Registration or adoption of a shared vocabulary for provider-specific resource types.
 4. A standard withdrawal/supersession reference.
-5. A formal confidence and evidence sufficiency vocabulary.
+5. A formal confidence and evidence-sufficiency vocabulary beyond issuer policy.
 6. Whether `application/vnd.20vex.cyclonedx+json` should be registered as a standard media type.

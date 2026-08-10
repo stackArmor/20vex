@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0-draft — 2026-08-10
+
+- Defined 20VeX as an approved technical current-state publication rather than an authoring or approval workflow format.
+- Removed acceptance status and rationale; FedRAMP accepted-vulnerability classification remains an external governance projection.
+- Removed `remediated` from mitigation. Scanner-confirmed disappearance closes the source finding instead of creating a remediation attestation.
+- Added explicit reachability and exploitability basis properties to distinguish attack-path intelligence from mitigating-control effects.
+- Replaced generic PAIN change basis with observed/current C/I/A impacts, CR/IR/AR requirements, an adjustment claim, and a scoring-policy digest.
+- Required PAIN to be producer-derived and limited each newly accepted impact reduction to one level per dimension.
+- Replaced expiring validity with a non-expiring review reminder.
+- Made evidence references optional and retained comments in CycloneDX `analysis.detail`.
+- Removed projected-PAIN and overdue workflow fields from the portable profile.
+- Replaced the singular decision identifier with repeatable finding-attestation provenance and made review timing an evaluation-level, non-expiring reminder.
+
 ## 0.1.0-draft — 2026-08-07
 
 - Initial proposed draft.
